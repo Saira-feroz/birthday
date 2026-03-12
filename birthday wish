@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magic Birthday Gift Box</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(145deg, #1a1a2e, #16213e);
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Magic Sparkles Background */
+        .sparkles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .sparkle {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            background: gold;
+            border-radius: 50%;
+            animation: sparkle 2s infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        .container {
+            text-align: center;
+            padding: 20px;
+            width: 100%;
+            position: relative;
+            z-index: 2;
+        }
+
+        h1 {
+            color: white;
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            margin-bottom: 40px;
+            text-shadow: 0 0 10px gold, 0 0 20px gold;
+        }
+
+        /* Gift Box Container */
+        .gift-container {
+            position: relative;
+            width: min(400px, 90vw);
+            height: min(400px, 90vw);
+            margin: 0 auto;
+            cursor: pointer;
+            filter: drop-shadow(0 0 20px rgba(255,215,0,0.3));
+        }
+
+        /* Main Gift Box */
+        .gift-box {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, #ff6b6b, #ff4757);
+            border-radius: 20px 20px 10px 10px;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.5);
+            transition: all 0.5s ease;
+            z-index: 4;
+            border: 2px solid gold;
+        }
+
+        /* Box Lid */
+        .box-lid {
+            position: absolute;
+            top: -20px;
+            left: -10px;
+            right: -10px;
+            height: 50px;
+            background: linear-gradient(145deg, #ff8787, #ff6b6b);
+            border-radius: 15px 15px 0 0;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+            transition: transform 0.6s ease;
+            transform-origin: top;
+            z-index: 5;
+            border: 2px solid gold;
+            border-bottom: none;
+        }
+
+        /* Open State */
+        .gift-container.open .gift-box {
+            transform: scale(0.95);
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        .gift-container.open .box-lid {
+            transform: rotateX(120deg) translateY(-30px);
+        }
+
+        /* Wish Content Inside Box */
+        .wish-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, #fff, #f0f0f0);
+            border-radius: 20px;
+            padding: clamp(20px, 5vw, 30px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.6s ease;
+            box-shadow: 0 0 50px gold;
+            z-index: 3;
+            border: 3px solid gold;
+        }
+
+        .gift-container.open .wish-content {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Ribbon Design */
+        .ribbon {
+            position: absolute;
+            background: linear-gradient(145deg, gold, #ffd700);
+            box-shadow: 0 2px 10px rgba(255,215,0,0.5);
+            z-index: 6;
+        }
+
+        .ribbon-vertical {
+            width: 25px;
+            height: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .ribbon-horizontal {
+            height: 25px;
+            width: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .ribbon-bow {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 7;
+        }
+
+        .bow-left, .bow-right {
+            position: absolute;
+            width: 30px;
+            height: 50px;
+            background: gold;
+            border-radius: 50%;
+            top: 5px;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+        }
+
+        .bow-left {
+            left: -5px;
+            transform: rotate(-30deg);
+        }
+
+        .bow-right {
+            right: -5px;
+            transform: rotate(30deg);
+        }
+
+        .bow-center {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #ffa500;
+            border-radius: 50%;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 8;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        /* Magic Particles */
+        .magic-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            display: none;
+        }
+
+        .magic-particles.show {
+            display: block;
+        }
+
+        .particle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: gold;
+            border-radius: 50%;
+            filter: blur(2px);
+            animation: floatParticle 2s forwards;
+        }
+
+        @keyframes floatParticle {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Emoji Shower */
+        .emoji-shower {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 99;
+            display: none;
+        }
+
+        .emoji-shower.show {
+            display: block;
+        }
+
+        .falling-emoji {
+            position: absolute;
+            font-size: 24px;
+            animation: fall linear forwards;
+            top: -50px;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Wish Content Styling - Simple */
+        .birthday-icon {
+            font-size: clamp(2.5rem, 8vw, 4rem);
+            margin-bottom: 15px;
+        }
+
+        .wish-content h2 {
+            color: #ff4757;
+            font-size: clamp(1.5rem, 6vw, 2.2rem);
+            margin-bottom: 15px;
+        }
+
+        .wish-message {
+            color: #333;
+            font-size: clamp(1rem, 4vw, 1.3rem);
+            line-height: 1.6;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .wish-list {
+            text-align: left;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 215, 0, 0.1);
+            border-radius: 15px;
+            width: 100%;
+            border: 2px dashed gold;
+        }
+
+        .wish-list p {
+            margin: 10px 0;
+            font-size: clamp(0.9rem, 3.5vw, 1.1rem);
+        }
+
+        .close-btn {
+            background: linear-gradient(145deg, gold, #ffd700);
+            color: #1a1a2e;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: clamp(1rem, 3.5vw, 1.2rem);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid white;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .close-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px gold;
+        }
+
+        /* Instruction */
+        .instruction {
+            color: gold;
+            margin-top: 30px;
+            font-size: clamp(1.2rem, 4vw, 1.5rem);
+            text-shadow: 0 0 20px gold;
+            font-weight: bold;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .ribbon-bow {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .bow-left, .bow-right {
+                width: 25px;
+                height: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Magic Sparkles Background -->
+    <div class="sparkles" id="sparkles"></div>
+    
+    <!-- Magic Particles Container -->
+    <div class="magic-particles" id="magicParticles"></div>
+    
+    <!-- Emoji Shower Container -->
+    <div class="emoji-shower" id="emojiShower"></div>
+
+    <div class="container">
+        <h1>✨ Happy Birthday Fashi Developer! ✨</h1>
+        
+        <div class="gift-container" id="giftContainer" onclick="openGiftWithMagic()">
+            <!-- Gift Box -->
+            <div class="gift-box" id="giftBox">
+                <div class="box-lid"></div>
+                <div class="ribbon ribbon-vertical"></div>
+                <div class="ribbon ribbon-horizontal"></div>
+                <div class="ribbon-bow">
+                    <div class="bow-left"></div>
+                    <div class="bow-right"></div>
+                    <div class="bow-center"></div>
+                </div>
+            </div>
+
+            <!-- Wish Content (Inside Box) -->
+            <div class="wish-content" id="wishContent">
+                <div class="birthday-icon">🎂</div>
+                <h2>Happy Birthday! 🎉</h2>
+                <div class="wish-message">
+                  Special wishes for your special day!
+                </div>
+                <div class="wish-list">
+                    <p>🌟 May you shine like a star</p>
+                    <p>💫 Success follows you everywhere</p>
+                    <p>🎯 All your dreams come true</p>
+                    <p>💖 Lots of love and happiness</p>
+                </div>
+                <p style="margin: 10px 0;">🎁 MAGIC GIFT BOX 🎁</p>
+                <button class="close-btn" onclick="closeGiftWithMagic(event)">Close Box</button>
+            </div>
+        </div>
+        
+        <div class="instruction" id="instruction">
+            Box par click karo - Magic hoga!
+        </div>
+    </div>
+
+    <script>
+        // Create sparkles background
+        function createSparkles() {
+            const sparkles = document.getElementById('sparkles');
+            for (let i = 0; i < 30; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                sparkle.style.left = Math.random() * 100 + '%';
+                sparkle.style.top = Math.random() * 100 + '%';
+                sparkle.style.animationDelay = Math.random() * 2 + 's';
+                sparkles.appendChild(sparkle);
+            }
+        }
+
+        // Magic Particle Effect
+        function createMagicParticles() {
+            const particles = document.getElementById('magicParticles');
+            particles.innerHTML = '';
+            particles.classList.add('show');
+            
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                const angle = (i / 20) * Math.PI * 2;
+                const distance = 100 + Math.random() * 200;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance - 100;
+                
+                particle.style.setProperty('--tx', tx + 'px');
+                particle.style.setProperty('--ty', ty + 'px');
+                particle.style.left = '50%';
+                particle.style.top = '50%';
+                particle.style.background = `hsl(${Math.random() * 60 + 30}, 100%, 50%)`;
+                
+                particles.appendChild(particle);
+            }
+            
+            setTimeout(() => {
+                particles.classList.remove('show');
+            }, 2000);
+        }
+
+        // Emoji Shower Effect
+        function createEmojiShower() {
+            const shower = document.getElementById('emojiShower');
+            shower.innerHTML = '';
+            shower.classList.add('show');
+            
+            const emojis = ['🎂', '🎈', '🎉', '✨', '⭐', '🎁'];
+            
+            for (let i = 0; i < 30; i++) {
+                const emoji = document.createElement('div');
+                emoji.className = 'falling-emoji';
+                emoji.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                
+                emoji.style.left = Math.random() * 100 + '%';
+                emoji.style.fontSize = (Math.random() * 30 + 20) + 'px';
+                emoji.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                
+                shower.appendChild(emoji);
+            }
+            
+            setTimeout(() => {
+                shower.classList.remove('show');
+            }, 3000);
+        }
+
+        // Open gift with magic
+        function openGiftWithMagic() {
+            const giftContainer = document.getElementById('giftContainer');
+            
+            createMagicParticles();
+            createEmojiShower();
+            
+            setTimeout(() => {
+                giftContainer.classList.add('open');
+            }, 200);
+        }
+
+        // Close gift with magic
+        function closeGiftWithMagic(event) {
+            event.stopPropagation();
+            
+            const giftContainer = document.getElementById('giftContainer');
+            giftContainer.classList.remove('open');
+        }
+
+        // Escape key support
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const giftContainer = document.getElementById('giftContainer');
+                if (giftContainer.classList.contains('open')) {
+                    closeGiftWithMagic(event);
+                }
+            }
+        });
+
+        // Initialize sparkles on load
+        window.onload = function() {
+            createSparkles();
+        };
+    </script>
+</body>
+</html>
